@@ -30,25 +30,27 @@ const UploadBox = () => {
       const formData = new FormData();
       formData.append("resume", file);
 
-      const response = await fetch("http://localhost:5000/upload", {
-        method: "POST",
-        body: formData,
-      });
+      // ✅ Correct Render Backend URL
+      const response = await fetch(
+        "https://ai-resume-analyzer-hqhh.onrender.com/upload",
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
       const data = await response.json();
 
       console.log("SERVER RESPONSE:", data);
 
       if (!response.ok) {
-        throw new Error(data.message);
+        throw new Error(data.message || "Upload failed");
       }
 
       setResult(data);
-
     } catch (error) {
       console.error(error);
-
-      alert(error.message);   // <-- shows real backend error
+      alert(error.message || "Something went wrong!");
     } finally {
       setAnalyzing(false);
     }
@@ -61,32 +63,32 @@ const UploadBox = () => {
         🤖 AI Resume Analyzer
       </h1>
 
-      <label className="
-w-full
-max-w-3xl
-border-2
-border-dashed
-border-blue-300
-rounded-3xl
-bg-white
-p-16
-cursor-pointer
-shadow-lg
-hover:shadow-2xl
-hover:border-blue-500
-transition-all
-duration-300
-text-center
-">
+      <label
+        className="
+          w-full
+          max-w-3xl
+          border-2
+          border-dashed
+          border-blue-300
+          rounded-3xl
+          bg-white
+          p-16
+          cursor-pointer
+          shadow-lg
+          hover:shadow-2xl
+          hover:border-blue-500
+          transition-all
+          duration-300
+          text-center
+        "
+      >
         <input
           type="file"
           className="hidden"
           onChange={handleFileChange}
         />
 
-        <div className="text-6xl mb-4">
-          📄
-        </div>
+        <div className="text-6xl mb-4">📄</div>
 
         <h2 className="text-3xl font-bold">
           Click to Upload Resume
@@ -99,12 +101,10 @@ text-center
         <p className="text-gray-400 mt-2">
           PDF • DOC • DOCX
         </p>
-
-        <p>PDF / DOCX</p>
       </label>
 
       {file && (
-        <p className="text-blue-600">
+        <p className="text-blue-600 font-medium">
           📄 {file.name}
         </p>
       )}
@@ -113,48 +113,40 @@ text-center
         onClick={handleAnalyze}
         disabled={analyzing}
         className="
-bg-gradient-to-r
-from-blue-600
-to-indigo-600
-text-white
-font-semibold
-px-10
-py-4
-rounded-xl
-hover:scale-105
-transition
-duration-300
-shadow-lg
-"
+          bg-gradient-to-r
+          from-blue-600
+          to-indigo-600
+          text-white
+          font-semibold
+          px-10
+          py-4
+          rounded-xl
+          hover:scale-105
+          transition
+          duration-300
+          shadow-lg
+          disabled:opacity-60
+        "
       >
         {analyzing ? "Analyzing..." : "Analyze Resume"}
       </button>
 
       {result && (
-        <div className="w-full max-w-4xl">
+        <div className="w-full max-w-4xl space-y-6">
 
           <ScoreCard score={result.score} />
+
           <ATSBreakdown score={result.score} />
 
-          <SummaryCard
-            summary={result.summary}
-          />
+          <SummaryCard summary={result.summary} />
 
-          <SkillsCard
-            skills={result.skills}
-          />
+          <SkillsCard skills={result.skills} />
 
-          <StrengthsCard
-            strengths={result.strengths}
-          />
+          <StrengthsCard strengths={result.strengths} />
 
-          <WeaknessesCard
-            weaknesses={result.weaknesses}
-          />
+          <WeaknessesCard weaknesses={result.weaknesses} />
 
-          <SuggestionsCard
-            suggestions={result.suggestions}
-          />
+          <SuggestionsCard suggestions={result.suggestions} />
 
           <div className="flex justify-center mt-10">
             <DownloadReport result={result} />
@@ -162,7 +154,6 @@ shadow-lg
 
         </div>
       )}
-
     </div>
   );
 };

@@ -13,10 +13,8 @@ app.use(cors());
 app.use(express.json());
 
 // ----------------------
-// Gemini Setup
+// Gemini
 // ----------------------
-
-console.log("Loaded API Key:", process.env.GEMINI_API_KEY);
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
@@ -25,25 +23,15 @@ const model = genAI.getGenerativeModel({
 });
 
 // ----------------------
-// Multer Setup
+// Multer
 // ----------------------
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, "uploads/");
-  },
-
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + "-" + file.originalname);
-  },
-});
 
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
 });
 
 // ----------------------
-// Home Route
+// Routes
 // ----------------------
 
 app.get("/", (req, res) => {
@@ -51,10 +39,6 @@ app.get("/", (req, res) => {
     message: "🚀 AI Resume Analyzer Backend Running",
   });
 });
-
-// ----------------------
-// Upload Resume Route
-// ----------------------
 
 app.post("/upload", upload.single("resume"), async (req, res) => {
   try {
@@ -64,28 +48,19 @@ app.post("/upload", upload.single("resume"), async (req, res) => {
       });
     }
 
-    // Read uploaded PDF
-    const pdfBuffer = fs.readFileSync(req.file.path);
+const pdfBuffer = req.file.buffer;
 
-    // Extract text
     const pdfData = await pdfParse(pdfBuffer);
 
-    // Gemini Prompt
     const prompt = `
 You are a professional ATS Resume Analyzer.
 
-Analyze the following resume.
+Analyze this resume.
 
 Resume:
 ${pdfData.text}
 
-Return ONLY valid JSON.
-
-Do NOT use markdown.
-Do NOT use triple backticks.
-Do NOT explain anything.
-
-Return exactly like this:
+Return ONLY JSON.
 
 {
   "score": 0,
@@ -97,41 +72,37 @@ Return exactly like this:
 }
 `;
 
-    // Ask Gemini
     const result = await model.generateContent(prompt);
 
-    let aiResponse = result.response.text();
+    let text = result.response.text();
 
-    console.log("========== Gemini Response ==========");
-    console.log(aiResponse);
-
-    // Remove markdown if Gemini adds it
-    aiResponse = aiResponse
+    text = text
       .replace(/```json/g, "")
       .replace(/```/g, "")
       .trim();
 
-    // Convert string -> JSON
-    const analysis = JSON.parse(aiResponse);
+    const analysis = JSON.parse(text);
 
-    // Send to React
+    // Delete uploaded file after processing
+
+
     res.json(analysis);
-  } catch (error) {
-    console.error("FULL ERROR:");
-    console.error(error);
+
+  } catch (err) {
+    console.error(err);
 
     res.status(500).json({
-      message: error.message,
+      message: err.message,
     });
   }
 });
 
 // ----------------------
-// Server
+// Start Server
 // ----------------------
 
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
+  console.log(`Server running on ${PORT}`);
 });
