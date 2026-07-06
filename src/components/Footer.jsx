@@ -17,7 +17,7 @@ const Footer = () => {
         <div className="flex justify-center gap-8 mt-8">
 
           <a
-            href="https://github.com/YOUR_GITHUB"
+            href="https://github.com/Suhasiniphatak"
             target="_blank"
             rel="noreferrer"
             className="hover:text-blue-400"
