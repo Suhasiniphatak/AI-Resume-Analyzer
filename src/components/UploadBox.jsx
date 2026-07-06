@@ -39,7 +39,20 @@ const UploadBox = () => {
         }
       );
 
-      const data = await response.json();
+      const text = await response.text();
+
+console.log("RAW RESPONSE:");
+console.log(text);
+
+let data;
+
+try {
+  data = JSON.parse(text);
+} catch (e) {
+  console.error("Not JSON:", text);
+  alert(text);
+  return;
+}
 
       console.log("SERVER RESPONSE:", data);
 
