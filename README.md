@@ -48,18 +48,12 @@ uploads/
 
 ---
 
-## 📸 Screenshots
-
-(Add screenshots here)
-
----
-
 ## ⚙ Installation
 
 Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/AI-Resume-Analyzer.git
+git clone https://github.com/https://github.com/Suhasiniphatak/AI-Resume-Analyzer.git
 ```
 
 Install frontend
