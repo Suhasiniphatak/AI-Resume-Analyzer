@@ -48,12 +48,22 @@ app.post("/upload", upload.single("resume"), async (req, res) => {
       });
     }
 
-const pdfBuffer = req.file.buffer;
+    const pdfBuffer = req.file.buffer;
 
     const pdfData = await pdfParse(pdfBuffer);
 
+    const currentDate = new Date().toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+    });
     const prompt = `
 You are a professional ATS Resume Analyzer.
+
+Today's date is ${currentDate}.
+
+When checking work experience and education dates,
+use today's date as the reference.
+Do NOT assume an earlier year.
 
 Analyze this resume.
 
@@ -71,6 +81,8 @@ Return ONLY JSON.
   "suggestions": []
 }
 `;
+
+
 
     const result = await model.generateContent(prompt);
 
