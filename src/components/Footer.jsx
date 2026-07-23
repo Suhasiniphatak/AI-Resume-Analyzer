@@ -14,6 +14,7 @@ const Footer = () => {
           Built with React, Express.js and Google Gemini AI
         </p>
 
+
         <div className="flex justify-center gap-8 mt-8">
 
           <a
