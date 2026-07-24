@@ -16,7 +16,7 @@ const Hero = () => {
           using Google Gemini.
         </p>
 
-        <a href="#upload">
+        {/* <a href="#upload">
 
           <button className="mt-10 bg-white text-blue-700 font-bold px-8 py-4 rounded-xl hover:scale-105 transition">
 
@@ -24,7 +24,7 @@ const Hero = () => {
 
           </button>
 
-        </a>
+        </a> */}
 
       </div>
 

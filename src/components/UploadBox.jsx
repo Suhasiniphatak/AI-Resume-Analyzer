@@ -70,7 +70,7 @@ try {
   };
 
   return (
-    <div className="flex flex-col items-center bg-gray-100 p-6 gap-5">
+    <div id="upload" className="flex flex-col items-center bg-gray-100 p-6 gap-5">
 
       <h1 className="text-4xl font-bold">
         🤖 AI Resume Analyzer
